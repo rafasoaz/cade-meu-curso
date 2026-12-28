@@ -1,0 +1,14 @@
+[
+ {"nome":"reembolso liga pelo pedido e preserva a data da compra","lotes":[[{"nome":"Curso A","plataforma":"Hotmart","pedido":"HP1","data":"2024-01-10","situacao":"confirmada"}],[{"pedido":"hp1","plataforma":"hotmart","situacao":"reembolsada","data_reembolso":"2024-01-15"}]],"espera":[{"nome":"Curso A","situacao":"reembolsada","data":"2024-01-10","data_reembolso":"2024-01-15"}]},
+ {"nome":"aviso antigo não desfaz reembolso","lotes":[[{"nome":"Curso A","plataforma":"Hotmart","pedido":"1","situacao":"reembolsada"}],[{"nome":"Curso A","plataforma":"Hotmart","pedido":"1","situacao":"confirmada"}]],"espera":[{"situacao":"reembolsada"}]},
+ {"nome":"pedido com dois produtos vira dois itens","lotes":[[{"nome":"Curso A","plataforma":"Kiwify","pedido":"9"},{"nome":"Bônus B","plataforma":"Kiwify","pedido":"9"}]],"espera":[{"nome":"Curso A"},{"nome":"Bônus B"}]},
+ {"nome":"mesmo produto em pedidos diferentes são duas compras","lotes":[[{"nome":"Curso A","plataforma":"Kiwify","pedido":"1"},{"nome":"Curso A","plataforma":"Kiwify","pedido":"2"}]],"espera":[{"pedido":"1"},{"pedido":"2"}]},
+ {"nome":"sem pedido, junta por nome sem ligar para acento e troca o link","lotes":[[{"nome":"Pão Fácil","plataforma":"Hubla","email_compra":"A@x.com","link_acesso":"https://velho.com"}],[{"nome":"PAO FACIL","plataforma":"hubla","email_compra":"a@x.com","link_acesso":"https://novo.com"}]],"espera":[{"nome":"Pão Fácil","link_acesso":"https://novo.com","email_compra":"a@x.com"}]},
+ {"nome":"e-mails de compra diferentes não se juntam","lotes":[[{"nome":"Curso A","plataforma":"Hubla","email_compra":"a@x.com"},{"nome":"Curso A","plataforma":"Hubla","email_compra":"a+b@x.com"}]],"espera":[{"id":"hubla-sem-data-curso-a"},{"id":"hubla-sem-data-curso-a-2"}]},
+ {"nome":"campo desconhecido, link perigoso, data e opção inválidas são limpos","lotes":[[{"nome":"Curso A","senha":"123","link_acesso":"javascript:alert(1)","data":"2024-02-31","situacao":"paga"}]],"espera":[{"link_acesso":"","data":"","situacao":"a_conferir","senha":null}]},
+ {"nome":"item vazio é recusado","lotes":[[{"autor":"X"},null,"texto",7]],"espera":[],"recusados":4},
+ {"nome":"correção muda só o que foi mandado","lotes":[[{"nome":"Curso A","plataforma":"Hotmart","pedido":"1","autor":"Ana","situacao":"reembolsada"}],[{"id":"hotmart-1-curso-a","corrigir":true,"situacao":"confirmada"}]],"espera":[{"nome":"Curso A","autor":"Ana","situacao":"confirmada"}]},
+ {"nome":"correção de id inexistente é recusada","lotes":[[{"id":"nao-existe","corrigir":true,"nome":"X"}]],"espera":[],"recusados":1},
+ {"nome":"itens guardados com ids diferentes não se fundem ao recarregar","lotes":[[{"id":"a","nome":"Curso A","plataforma":"Hubla"},{"id":"a-2","nome":"Curso A","plataforma":"Hubla"}]],"espera":[{"id":"a"},{"id":"a-2"}]},
+ {"nome":"nome em outro alfabeto não some","lotes":[[{"nome":"日本語講座","plataforma":"Udemy","pedido":"5"}]],"espera":[{"id":"udemy-5-item","nome":"日本語講座"}]}
+]

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Esta regra impede o painel de enviar ou buscar qualquer coisa na internet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Cadê Meu Curso?</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --fundo:light-dark(#eef1ef,#121716); --folha:light-dark(#fff,#1b2220); --tinta:light-dark(#16211e,#e9efec);
+  --suave:light-dark(#53615c,#a3b1ac); --linha:light-dark(#d3dad6,#33403c); --campo:light-dark(#f6f8f7,#141a18);
+  --acao:light-dark(#0a5a4e,#7fd3c1); --sobre-acao:light-dark(#fff,#0b1f1a); --marca:light-dark(#ffd94a,#e5bd2b);
+  --ok:light-dark(#1d5c38,#9bd8b0); --ok-f:light-dark(#e0f1e6,#1d3627);
+  --duvida:light-dark(#6d4a00,#f0cd7c); --duvida-f:light-dark(#fbefcf,#3b2f12);
+  --volta:light-dark(#8c2a1e,#f3aca1); --volta-f:light-dark(#fae5e1,#43221d);
+  --neutro-f:light-dark(#e6ebe8,#2b3532);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.45 "Segoe UI Variable Text","Avenir Next","Segoe UI",Roboto,sans-serif}
+.pagina{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:2rem;line-height:1.1;letter-spacing:-.025em;font-weight:750;margin:0}
+h1 mark{background:var(--marca);color:#16211e;padding:0 .16em;border-radius:3px}
+h2{font-size:1.25rem;margin:0 0 8px}
+p{margin:0;text-wrap:pretty}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.botao{min-height:40px;padding:8px 14px;border:1px solid var(--linha);border-radius:7px;background:var(--folha);cursor:pointer;text-decoration:none;color:var(--tinta);display:inline-flex;align-items:center;justify-content:center;font-size:.92rem;font-weight:600;white-space:nowrap}
+button:hover,.botao:hover{border-color:var(--acao)}
+.principal{background:var(--acao);border-color:var(--acao);color:var(--sobre-acao)}
+:focus-visible{outline:3px solid var(--acao);outline-offset:2px}
+input,select,textarea{width:100%;min-height:42px;padding:8px 11px;border:1px solid var(--linha);border-radius:7px;background:var(--folha)}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-size:.84rem;font-weight:600;color:var(--suave)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--tinta);font-weight:400;font-size:1rem}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.topo p{margin-top:8px;color:var(--suave)}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.abas{display:flex;gap:4px;overflow-x:auto;margin:26px 0 14px;padding:4px}
+.abas button{border-color:transparent;background:transparent;color:var(--suave)}
+.abas button[aria-pressed=true]{background:var(--tinta);color:var(--fundo)}
+.abas span{margin-left:7px;font-weight:400;font-variant-numeric:tabular-nums}
+.filtros{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.filtros .busca{grid-column:span 2}
+.resumo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 0;color:var(--suave);min-height:40px}
+.ano{font-size:1.05rem;margin:22px 0 8px;font-variant-numeric:tabular-nums}
+.ano small{font-weight:400;color:var(--suave);margin-left:6px}
+.lista{list-style:none;margin:0;padding:0;background:var(--folha);border:1px solid var(--linha);border-radius:10px}
+.lista>li{padding:16px 18px;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:4px 18px}
+.lista>li+li{border-top:1px solid var(--linha)}
+.data{color:var(--suave);font-size:.9rem;font-variant-numeric:tabular-nums;padding-top:2px}
+.nome{font-weight:680;font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}
+.meta{color:var(--suave);font-size:.92rem;margin-top:3px;overflow-wrap:anywhere}
+.selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.selo{font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--neutro-f)}
+.confirmada{background:var(--ok-f);color:var(--ok)}.a_conferir{background:var(--duvida-f);color:var(--duvida)}
+.reembolsada{background:var(--volta-f);color:var(--volta)}
+.login{margin-top:8px;font-size:.92rem;overflow-wrap:anywhere}
+.link{border:0;background:none;min-height:28px;padding:2px 4px;color:var(--acao);text-decoration:underline;text-underline-offset:3px}
+.nota{margin-top:10px;padding:8px 11px;border-radius:6px;background:var(--campo);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.94rem}
+.lado{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.icones{display:flex;gap:4px}
+.icone{width:40px;padding:0;border-color:transparent;background:transparent;color:var(--suave)}
+.icone svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.icone[aria-pressed=true]{color:var(--tinta)}.icone[aria-pressed=true] svg{fill:var(--marca)}
+details{margin-top:8px;font-size:.92rem}
+summary{cursor:pointer;color:var(--acao);font-weight:600;width:max-content;padding:4px 0}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0 12px}
+dt{color:var(--suave)}dd{margin:0;overflow-wrap:anywhere}
+.vazio{background:var(--folha);border:1px solid var(--linha);border-radius:10px;padding:36px 24px;margin-top:20px}
+.vazio p{max-width:60ch;margin-bottom:16px;color:var(--suave)}
+.aviso{background:var(--duvida-f);color:var(--duvida);padding:10px 14px;border-radius:7px;margin-top:16px}
+dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--linha);border-radius:12px;background:var(--folha);color:var(--tinta);padding:24px}
+dialog::backdrop{background:rgb(8 16 13/.55)}
+dialog form,.bloco{display:grid;gap:14px}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pe{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap}
+.bloco+.bloco{border-top:1px solid var(--linha);margin-top:20px;padding-top:20px}
+.erro{color:var(--volta);font-weight:600}.erro:empty{display:none}
+.recado{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tinta);color:var(--fundo);padding:11px 18px;border-radius:7px;max-width:calc(100vw - 32px)}
+.recado:empty{display:none}
+#pedido-ia{min-height:148px}
+h1,h2{text-wrap:balance}
+[hidden]{display:none!important}
+@media(max-width:760px){
+  .pagina{padding:20px 14px 56px}
+  .filtros{grid-template-columns:1fr 1fr}
+  .lista>li{grid-template-columns:minmax(0,1fr);padding:15px 14px}
+  .lado{align-items:stretch;margin-top:8px}.icones{order:2;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="topo">
+    <div><h1><mark>Cadê</mark> meu curso?</h1><p id="situacao-busca"></p></div>
+    <div class="acoes">
+      <button type="button" class="principal" data-acao="abrir-busca">Buscar novos</button>
+      <button type="button" data-acao="cadastrar">Cadastrar à mão</button>
+      <button type="button" data-acao="copia">Cópia de segurança</button>
+    </div>
+  </header>
+  <p class="aviso" id="sem-gravacao" hidden>Este lugar não deixa o painel gravar. Baixe o arquivo e abra no navegador, ou faça uma cópia de segurança antes de fechar.</p>
+  <main>
+    <nav class="abas" id="abas" aria-label="Listas"></nav>
+    <div class="filtros" id="filtros">
+      <label class="busca">Buscar<input type="search" id="f-texto" placeholder="Nome, autor, e-mail, anotação"></label>
+      <label>Área<select id="f-area"></select></label>
+      <label>Autor<select id="f-autor"></select></label>
+      <label>Data<select id="f-ano"></select></label>
+      <label>Plataforma<select id="f-plataforma"></select></label>
+      <label>Entrega<select id="f-entrega"><option value="">Todas</option><option value="area_de_membros">Área de membros</option><option value="email">Direto no e-mail</option><option value="desconhecida">Não identificada</option></select></label>
+      <label>Ordem<select id="f-ordem"><option value="novos">Mais recentes</option><option value="antigos">Mais antigos</option><option value="nome">Nome, de A a Z</option></select></label>
+      <label class="periodo" hidden>De<input type="date" id="f-de"></label>
+      <label class="periodo" hidden>Até<input type="date" id="f-ate"></label>
+    </div>
+    <div class="resumo"><span id="contagem" aria-live="polite"></span><button type="button" class="link" id="limpar" data-acao="limpar">Limpar filtros</button></div>
+    <div id="lista"></div>
+  </main>
+</div>
+
+<dialog id="d-editar" aria-labelledby="t-editar"><form id="form-editar">
+  <h2 id="t-editar">Editar</h2>
+  <label>Nome<input name="nome" required maxlength="300"></label>
+  <div class="dupla"><label>Autor<input name="autor"></label><label>Área<input name="area" list="lista-areas"></label></div>
+  <datalist id="lista-areas"></datalist>
+  <div class="dupla"><label>Plataforma<input name="plataforma"></label><label>Data da compra<input type="date" name="data"></label></div>
+  <div class="dupla"><label>E-mail usado na compra<input name="email_compra"></label>
+  <label>Situação<select name="situacao"><option value="confirmada">Compra confirmada</option><option value="a_conferir">A conferir</option><option value="reembolsada">Reembolsada</option><option value="gratuito">Gratuito</option></select></label></div>
+  <label>Entrega<select name="entrega"><option value="area_de_membros">Área de membros</option><option value="email">Direto no e-mail</option><option value="desconhecida">Não identificada</option></select></label>
+  <label>Link de acesso<input name="link_acesso" type="url" placeholder="https://"></label>
+  <label>Anotações<textarea name="anotacao" placeholder="Não guarde senha aqui"></textarea></label>
+  <p class="erro" role="alert"></p>
+  <div class="pe"><button type="button" data-acao="fechar">Cancelar</button><button class="principal">Salvar</button></div>
+</form></dialog>
+
+<dialog id="d-busca" aria-labelledby="t-busca">
+  <div class="bloco"><h2 id="t-busca">Buscar compras novas</h2>
+    <p>O painel não lê o seu e-mail. Quem lê é a sua IA. Copie o pedido e mande para ela.</p>
+    <label>Quando<select id="quando"><option value="agora">Só desta vez</option><option value="sempre">Automaticamente, toda semana</option></select></label>
+    <label>Pedido para a IA<textarea id="pedido-ia" readonly></textarea></label>
+    <div class="pe"><button type="button" class="principal" data-acao="copiar-pedido">Copiar pedido</button></div></div>
+  <form class="bloco" id="form-importar"><h2>A IA respondeu com um texto?</h2>
+    <p>Se ela atualizou o arquivo sozinha, basta reabrir o painel. Se devolveu um texto, cole aqui.</p>
+    <label>Resposta da IA<textarea id="colado"></textarea></label>
+    <label>Ou escolha o arquivo<input type="file" id="arquivo" accept=".json,.txt,application/json"></label>
+    <p class="erro" role="alert"></p>
+    <div class="pe"><button type="button" data-acao="fechar">Fechar</button><button class="principal">Juntar ao painel</button></div></form>
+</dialog>
+
+<dialog id="d-copia" aria-labelledby="t-copia"><div class="bloco"><h2 id="t-copia">Cópia de segurança</h2>
+  <p>Favoritos, anotações e cadastros feitos à mão ficam gravados neste navegador. Guarde uma cópia para levar a outro computador ou para não perder se limpar o navegador.</p>
+  <p>A cópia mostra as suas compras e os seus e-mails. Não publique.</p>
+  <div class="pe"><button type="button" class="principal" data-acao="baixar">Baixar cópia</button></div></div>
+  <form class="bloco" id="form-restaurar"><label>Restaurar uma cópia<input type="file" id="arquivo-copia" accept=".json"></label>
+  <p>Restaurar substitui as edições que estão neste navegador.</p><p class="erro" role="alert"></p>
+  <div class="pe"><button type="button" data-acao="fechar">Fechar</button><button>Restaurar</button></div></form></dialog>
+<div class="recado" id="recado" role="status"></div>
+
+<script type="application/json" id="dados">{"versao": 1, "painel": "exemplo", "ultima_busca": "2026-12-21", "caixas": ["maria@exemplo.com", "mariasilva@exemplo.com"], "itens": [{"nome": "Pão de Fermentação Natural", "autor": "Helena Prado", "plataforma": "Hotmart", "area": "Culinária", "tipo": "curso", "entrega": "area_de_membros", "data": "2026-11-24", "situacao": "confirmada", "data_reembolso": "", "valor": "R$ 197,00", "email_compra": "maria+pao@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "https://consumer.hotmart.com", "origem_link": "oficial", "assunto": "Compra aprovada: Pão de Fermentação Natural", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/1", "id_mensagem": "", "pedido": "EX0001", "dica_senha": "Usar \"Esqueci minha senha\"", "observacao": "", "id": "hotmart-ex0001-pao-de-fermentacao-natural"}, {"nome": "Planilha de Controle Financeiro", "autor": "Otávio Reis", "plataforma": "Kiwify", "area": "Finanças", "tipo": "material", "entrega": "email", "data": "2026-09-02", "situacao": "confirmada", "data_reembolso": "", "valor": "R$ 27,00", "email_compra": "maria@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "", "origem_link": "", "assunto": "Compra aprovada: Planilha de Controle Financeiro", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/2", "id_mensagem": "", "pedido": "EX0002", "dica_senha": "", "observacao": "", "id": "kiwify-ex0002-planilha-de-controle-financeiro"}, {"nome": "Fotografia com Celular", "autor": "Lia Monteiro", "plataforma": "Udemy", "area": "Fotografia", "tipo": "curso", "entrega": "area_de_membros", "data": "2026-05-17", "situacao": "confirmada", "data_reembolso": "", "valor": "R$ 34,90", "email_compra": "maria@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "https://www.udemy.com/home/my-courses/learning/", "origem_link": "oficial", "assunto": "Compra aprovada: Fotografia com Celular", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/3", "id_mensagem": "", "pedido": "EX0003", "dica_senha": "Usar \"Esqueci minha senha\"", "observacao": "", "id": "udemy-ex0003-fotografia-com-celular"}, {"nome": "Clube do Violão", "autor": "Beto Sampaio", "plataforma": "Hubla", "area": "Música", "tipo": "comunidade", "entrega": "area_de_membros", "data": "2026-02-08", "situacao": "reembolsada", "data_reembolso": "2026-02-12", "valor": "R$ 59,00", "email_compra": "maria@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "https://app.hub.la", "origem_link": "oficial", "assunto": "Compra aprovada: Clube do Violão", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/4", "id_mensagem": "", "pedido": "EX0004", "dica_senha": "Usar \"Esqueci minha senha\"", "observacao": "", "id": "hubla-ex0004-clube-do-violao"}, {"nome": "Guia de Hortas em Apartamento", "autor": "Nina Tavares", "plataforma": "Eduzz", "area": "Jardinagem", "tipo": "ebook", "entrega": "email", "data": "2025-12-11", "situacao": "confirmada", "data_reembolso": "", "valor": "R$ 19,90", "email_compra": "maria@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "", "origem_link": "", "assunto": "Compra aprovada: Guia de Hortas em Apartamento", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/5", "id_mensagem": "", "pedido": "EX0005", "dica_senha": "", "observacao": "", "id": "eduzz-ex0005-guia-de-hortas-em-apartamento"}, {"nome": "Inglês para Viagem", "autor": "Carla Dutra", "plataforma": "Hotmart", "area": "Idiomas", "tipo": "curso", "entrega": "area_de_membros", "data": "2025-08-30", "situacao": "confirmada", "data_reembolso": "", "valor": "R$ 297,00", "email_compra": "mariasilva@exemplo.com", "caixa": "mariasilva@exemplo.com", "link_acesso": "https://consumer.hotmart.com", "origem_link": "oficial", "assunto": "Compra aprovada: Inglês para Viagem", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/6", "id_mensagem": "", "pedido": "EX0006", "dica_senha": "Usar \"Esqueci minha senha\"", "observacao": "", "id": "hotmart-ex0006-ingles-para-viagem"}, {"nome": "Oratória sem Pânico", "autor": "Davi Lacerda", "plataforma": "Kiwify", "area": "Comunicação", "tipo": "curso", "entrega": "area_de_membros", "data": "2025-08-12", "situacao": "a_conferir", "data_reembolso": "", "valor": "R$ 97,00", "email_compra": "maria@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "https://dashboard.kiwify.com", "origem_link": "oficial", "assunto": "Compra aprovada: Oratória sem Pânico", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/7", "id_mensagem": "", "pedido": "EX0007", "dica_senha": "Usar \"Esqueci minha senha\"", "observacao": "", "id": "kiwify-ex0007-oratoria-sem-panico"}, {"nome": "50 Modelos de Currículo", "autor": "", "plataforma": "Site próprio", "area": "Carreira", "tipo": "material", "entrega": "email", "data": "2025-03-04", "situacao": "confirmada", "data_reembolso": "", "valor": "R$ 14,90", "email_compra": "maria@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "", "origem_link": "", "assunto": "Compra aprovada: 50 Modelos de Currículo", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/8", "id_mensagem": "", "pedido": "EX0008", "dica_senha": "", "observacao": "", "id": "site-proprio-ex0008-50-modelos-de-curriculo"}, {"nome": "Aquarela do Zero", "autor": "Júlia Amaral", "plataforma": "Domestika", "area": "Arte", "tipo": "curso", "entrega": "area_de_membros", "data": "2024-10-19", "situacao": "confirmada", "data_reembolso": "", "valor": "R$ 49,90", "email_compra": "maria@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "https://www.domestika.org", "origem_link": "oficial", "assunto": "Compra aprovada: Aquarela do Zero", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/9", "id_mensagem": "", "pedido": "EX0009", "dica_senha": "Usar \"Esqueci minha senha\"", "observacao": "", "id": "domestika-ex0009-aquarela-do-zero"}, {"nome": "Aula Aberta de Cerâmica", "autor": "Rui Fontes", "plataforma": "Site próprio", "area": "Arte", "tipo": "evento", "entrega": "area_de_membros", "data": "2024-06-22", "situacao": "gratuito", "data_reembolso": "", "valor": "", "email_compra": "maria@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "", "origem_link": "", "assunto": "Compra aprovada: Aula Aberta de Cerâmica", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/10", "id_mensagem": "", "pedido": "EX0010", "dica_senha": "", "observacao": "", "id": "site-proprio-ex0010-aula-aberta-de-ceramica"}, {"nome": "Excel do Básico ao Avançado", "autor": "Sônia Melo", "plataforma": "Udemy", "area": "Tecnologia", "tipo": "curso", "entrega": "area_de_membros", "data": "2023-11-27", "situacao": "confirmada", "data_reembolso": "", "valor": "R$ 27,90", "email_compra": "mariasilva@exemplo.com", "caixa": "mariasilva@exemplo.com", "link_acesso": "https://www.udemy.com/home/my-courses/learning/", "origem_link": "oficial", "assunto": "Compra aprovada: Excel do Básico ao Avançado", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/11", "id_mensagem": "", "pedido": "EX0011", "dica_senha": "Usar \"Esqueci minha senha\"", "observacao": "", "id": "udemy-ex0011-excel-do-basico-ao-avancado"}, {"nome": "Produto a identificar", "autor": "", "plataforma": "Cakto", "area": "", "tipo": "outro", "entrega": "desconhecida", "data": "2023-04-15", "situacao": "a_conferir", "data_reembolso": "", "valor": "R$ 47,00", "email_compra": "maria+oferta@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "", "origem_link": "", "assunto": "Seu pedido EX0012", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/12", "id_mensagem": "", "pedido": "EX0012", "dica_senha": "", "observacao": "", "id": "cakto-ex0012-produto-a-identificar"}, {"nome": "Marcenaria para Iniciantes", "autor": "Pedro Valença", "plataforma": "Hotmart", "area": "Casa", "tipo": "curso", "entrega": "area_de_membros", "data": "2022-07-05", "situacao": "confirmada", "data_reembolso": "", "valor": "R$ 397,00", "email_compra": "maria@exemplo.com", "caixa": "maria@exemplo.com", "link_acesso": "https://consumer.hotmart.com", "origem_link": "oficial", "assunto": "Compra aprovada: Marcenaria para Iniciantes", "remetente": "Loja de exemplo", "link_email": "https://mail.exemplo.com/mensagem/13", "id_mensagem": "", "pedido": "EX0013", "dica_senha": "Usar \"Esqueci minha senha\"", "observacao": "", "id": "hotmart-ex0013-marcenaria-para-iniciantes"}]}</script>
+<script id="logica">
+/* Regras de junção. São as mesmas de scripts/painel.py: mudou aqui, muda lá (testes/paridade confere). */
+const Cade=(()=>{
+  const SEM_NOME="Produto a identificar";
+  const CAMPOS=["nome","autor","plataforma","area","tipo","entrega","data","situacao","data_reembolso","valor","email_compra","caixa","link_acesso","origem_link","assunto","remetente","link_email","id_mensagem","pedido","dica_senha","observacao"];
+  const OPCOES={
+    tipo:["curso","ebook","material","comunidade","mentoria","evento","assinatura","ferramenta","outro"],
+    entrega:["desconhecida","area_de_membros","email"],
+    situacao:["a_conferir","gratuito","confirmada","reembolsada"],
+    origem_link:["","oficial","email","inferido"]};
+  const PADRAO={tipo:"outro",entrega:"desconhecida",situacao:"a_conferir",origem_link:""};
+  const texto=v=>typeof v==="string"||typeof v==="number"?String(v).trim():"";
+  const slug=v=>texto(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+  const dataValida=v=>{const s=texto(v);if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s)||s<"1000")return "";const d=new Date(s+"T00:00:00Z");return !isNaN(d)&&d.toISOString().slice(0,10)===s?s:""};
+  const linkValido=v=>{const s=texto(v);return /^https?:\/\/[^\s"'<>\\]+$/i.test(s)?s:""};
+  function normalizar(bruto){
+    if(!bruto||typeof bruto!=="object"||Array.isArray(bruto))return null;
+    const i={};for(const c of CAMPOS)i[c]=texto(bruto[c]);
+    for(const c in OPCOES)if(!OPCOES[c].includes(i[c]))i[c]=PADRAO[c];
+    i.data=dataValida(i.data);i.data_reembolso=dataValida(i.data_reembolso);
+    i.link_acesso=linkValido(i.link_acesso);i.link_email=linkValido(i.link_email);
+    i.email_compra=i.email_compra.toLowerCase();i.caixa=i.caixa.toLowerCase();
+    i.id=slug(bruto.id);
+    if(!i.nome&&!i.pedido&&!i.assunto&&!(i.id&&bruto.corrigir===true))return null;
+    i.nome=i.nome||SEM_NOME;
+    return i;
+  }
+  const idBase=i=>[slug(i.plataforma)||"sem-plataforma",slug(i.pedido)||i.data||"sem-data",slug(i.nome).slice(0,48)||"item"].join("-");
+  const nomeDe=i=>i.nome===SEM_NOME?"":slug(i.nome);
+  function mesma(a,b){
+    const na=nomeDe(a),nb=nomeDe(b),nomes=na===nb||!na||!nb;
+    if(a.id_mensagem&&a.id_mensagem===b.id_mensagem&&nomes)return true;
+    if(slug(a.plataforma)!==slug(b.plataforma))return false;
+    if(a.pedido&&b.pedido)return slug(a.pedido)===slug(b.pedido)&&nomes;
+    return !!na&&na===nb&&(a.email_compra===b.email_compra||!a.email_compra||!b.email_compra);
+  }
+  function achar(itens,n){
+    if(n.id)return itens.find(i=>i.id===n.id)||null; // com id informado, só o id vale
+    const c=itens.filter(i=>mesma(i,n));
+    if(c.length<2)return c[0]||null;
+    return c.find(i=>n.id_mensagem&&i.id_mensagem===n.id_mensagem&&nomeDe(i)===nomeDe(n))||c.find(i=>idBase(i)===idBase(n))||null;
+  }
+  function fundir(v,n,corrigir){
+    if(corrigir.length){for(const c of corrigir)v[c]=n[c];return}
+    const peso=OPCOES.situacao;
+    if(peso.indexOf(n.situacao)>peso.indexOf(v.situacao))v.situacao=n.situacao;
+    if(n.data&&(!v.data||n.data<v.data))v.data=n.data;
+    if(n.nome!==SEM_NOME&&v.nome===SEM_NOME)v.nome=n.nome;
+    if(n.link_acesso){v.link_acesso=n.link_acesso;v.origem_link=n.origem_link}
+    if(v.tipo==="outro")v.tipo=n.tipo;
+    if(v.entrega==="desconhecida")v.entrega=n.entrega;
+    for(const c of CAMPOS)if(!v[c])v[c]=n[c];
+  }
+  function juntar(base,novos){
+    const itens=base.map(i=>({...i}));let criados=0,atualizados=0,recusados=0;
+    for(const bruto of Array.isArray(novos)?novos:[]){
+      const n=normalizar(bruto);if(!n){recusados++;continue}
+      const v=achar(itens,n);
+      if(v){const antes=JSON.stringify(v);fundir(v,n,n.id===v.id&&bruto.corrigir===true?CAMPOS.filter(c=>c in bruto):[]);if(JSON.stringify(v)!==antes)atualizados++;continue}
+      if(bruto.corrigir===true){recusados++;continue}
+      const raiz=n.id||idBase(n);let id=raiz,k=2;while(itens.some(i=>i.id===id))id=raiz+"-"+k++;
+      n.id=id;itens.push(n);criados++;
+    }
+    return {itens,criados,atualizados,recusados};
+  }
+  function lerResposta(t){
+    const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));
+    if(a<0||b<a)throw Error("Não achei os dados nesse texto. Peça à IA para responder só com o JSON dos cursos.");
+    let d;try{d=JSON.parse(t.slice(a,b+1))}catch{throw Error("O texto veio cortado ou com erro. Peça à IA para mandar o JSON de novo, inteiro.")}
+    if(Array.isArray(d))d={itens:d};
+    if(!d||!Array.isArray(d.itens))throw Error("Faltou a lista \"itens\" na resposta da IA.");
+    return d;
+  }
+  return {juntar,normalizar,lerResposta,slug,dataValida,linkValido,SEM_NOME};
+})();
+</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const base=JSON.parse($("#dados").textContent);
+const CHAVE="cade-meu-curso:"+(base.painel||"principal");
+const novoLocal=()=>({importados:[],ultima_busca:"",caixas:[],manuais:[],edicoes:{}});
+const objeto=v=>v&&typeof v==="object"&&!Array.isArray(v);
+function limparLocal(d){
+  const l=novoLocal();if(!objeto(d))return l;
+  l.importados=Array.isArray(d.importados)?d.importados.filter(objeto):[];
+  l.manuais=(Array.isArray(d.manuais)?d.manuais:[]).map(m=>({...Cade.normalizar(m),manual:true})).filter(m=>m.id);
+  l.ultima_busca=Cade.dataValida(d.ultima_busca);l.caixas=Array.isArray(d.caixas)?d.caixas.filter(c=>typeof c==="string"):[];
+  if(objeto(d.edicoes))for(const [k,v] of Object.entries(d.edicoes))if(objeto(v))l.edicoes[k]=v;
+  return l;
+}
+let grava=true,local=novoLocal();
+try{localStorage.setItem(CHAVE+":teste","1");localStorage.removeItem(CHAVE+":teste")}catch{grava=false}
+if(grava)try{local=limparLocal(JSON.parse(localStorage.getItem(CHAVE)))}catch{
+  // Guarda o que não deu para ler, em vez de sobrescrever em silêncio.
+  localStorage.setItem(CHAVE+":ilegivel",localStorage.getItem(CHAVE));
+}
+$("#sem-gravacao").hidden=grava;
+let aba="todos",editando=null,itens=[],relogio;
+const EDITAVEIS=["nome","autor","area","plataforma","data","email_compra","situacao","entrega","link_acesso"];
+const SITUACAO={confirmada:"Compra confirmada",a_conferir:"A conferir",reembolsada:"Reembolsada",gratuito:"Gratuito"};
+const ENTREGA={area_de_membros:"Área de membros",email:"Entregue no e-mail",desconhecida:""};
+const TIPO={curso:"Curso",ebook:"E-book",material:"Material",comunidade:"Comunidade",mentoria:"Mentoria",evento:"Evento",assinatura:"Assinatura",ferramenta:"Ferramenta",outro:""};
+const ABAS=[["todos","Todos"],["favoritos","Favoritos"],["email","Entregues no e-mail"],["conferir","A conferir"],["reembolsados","Reembolsados"],["arquivados","Arquivados"],["lixeira","Lixeira"]];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const dataBR=d=>d?d.split("-").reverse().join("/"):"";
+const hoje=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const ultimaBusca=()=>[base.ultima_busca,local.ultima_busca].filter(Boolean).sort().pop()||"";
+const caixas=()=>[...new Set([...(base.caixas||[]),...local.caixas])];
+function recado(t){$("#recado").textContent=t;clearTimeout(relogio);relogio=setTimeout(()=>$("#recado").textContent="",4500)}
+function salvar(){if(grava)try{localStorage.setItem(CHAVE,JSON.stringify(local))}catch{recado("Não consegui gravar. Baixe uma cópia de segurança agora.")}}
+function montar(){
+  itens=[...Cade.juntar(base.itens||[],local.importados).itens,...local.manuais].map(i=>{
+    const e=Object.hasOwn(local.edicoes,i.id)?local.edicoes[i.id]:{},r={...i,anotacao:typeof e.anotacao==="string"?e.anotacao:""};
+    for(const c of EDITAVEIS)if(typeof e[c]==="string")r[c]=e[c];
+    r.link_acesso=Cade.linkValido(r.link_acesso);r.data=Cade.dataValida(r.data);
+    for(const c of ["favorito","fixado","arquivado","excluido"])r[c]=e[c]===true;
+    return r});
+}
+function naAba(i,a){
+  if(a==="lixeira")return i.excluido;if(i.excluido)return false;
+  if(a==="arquivados")return i.arquivado;if(i.arquivado)return false;
+  return a==="todos"||(a==="favoritos"&&i.favorito)||(a==="email"&&i.entrega==="email")||(a==="conferir"&&i.situacao==="a_conferir")||(a==="reembolsados"&&i.situacao==="reembolsada");
+}
+const val=id=>$("#f-"+id).value;
+function filtrar(){
+  const t=Cade.slug(val("texto")),ano=val("ano");
+  const r=itens.filter(i=>naAba(i,aba)
+    &&(!t||Cade.slug([i.nome,i.autor,i.area,i.plataforma,i.email_compra,i.assunto,i.pedido,i.anotacao].join(" ")).includes(t))
+    &&["area","autor","plataforma"].every(c=>!val(c)||(val(c)==="?"?!i[c]:i[c]===val(c)))
+    &&(!val("entrega")||i.entrega===val("entrega"))
+    &&(!ano||(ano==="?"?!i.data:ano==="periodo"?(!val("de")&&!val("ate"))||(i.data&&(!val("de")||i.data>=val("de"))&&(!val("ate")||i.data<=val("ate"))):i.data.startsWith(ano+"-"))));
+  const o=val("ordem");
+  return r.sort((a,b)=>b.fixado-a.fixado||(o==="nome"?0:(!a.data-!b.data)||(o==="novos"?b.data.localeCompare(a.data):a.data.localeCompare(b.data)))||a.nome.localeCompare(b.nome,"pt-BR"));
+}
+function opcoes(){
+  const cont=c=>{const s=[...new Set(itens.map(i=>i[c]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));return s};
+  const troca=(id,html)=>{const e=$("#f-"+id),v=e.value;e.innerHTML=html;e.value=[...e.options].some(o=>o.value===v)?v:""};
+  for(const c of ["area","autor","plataforma"])troca(c,`<option value="">${c==="autor"?"Todos":"Todas"}</option>`+cont(c).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")+(itens.some(i=>!i[c])?'<option value="?">Não identificad'+(c==="autor"?"o":"a")+"</option>":""));
+  const anos=[...new Set(itens.map(i=>i.data.slice(0,4)).filter(Boolean))].sort().reverse();
+  troca("ano",'<option value="">Todas</option>'+anos.map(a=>`<option>${a}</option>`).join("")+'<option value="periodo">Escolher período</option>'+(itens.some(i=>!i.data)?'<option value="?">Sem data</option>':""));
+  $("#lista-areas").innerHTML=cont("area").map(v=>`<option value="${esc(v)}">`).join("");
+}
+const ESTRELA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.500 4.400 1.100 6.200L12 17.300l-5.600 2.900 1.100-6.200L3 9.600l6.200-.9z"/></svg>';
+const PINO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 6 3 4H6l3-4zM12 13v8"/></svg>';
+function linha(i){
+  const id=esc(i.id),bt=(a,t,cl="link")=>`<button type="button" class="${cl}" data-acao="${a}" data-id="${id}">${t}</button>`;
+  const link=(u,t,cl)=>`<a class="botao ${cl}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  const det=[["Assunto do e-mail",i.assunto],["Remetente",i.remetente],["Chegou na caixa",i.caixa],["Pedido",i.pedido],["Valor",i.valor],["Reembolso em",dataBR(i.data_reembolso)],["Senha",i.dica_senha],["Link de acesso",({oficial:"Portal oficial da plataforma",email:"Tirado do e-mail da compra",inferido:"Dedução da IA, confira antes de entrar"})[i.origem_link]],["Observação",i.observacao]].filter(d=>d[1]);
+  const ic=(a,on,t,svg)=>`<button type="button" class="icone" data-acao="${a}" data-id="${id}" aria-pressed="${on}" aria-label="${t}: ${esc(i.nome)}" title="${t}">${svg}</button>`;
+  const gestao=i.excluido?bt("excluido","Restaurar"):bt("editar","Editar e anotar")+bt("arquivado",i.arquivado?"Desarquivar":"Arquivar")+bt("excluido","Excluir");
+  return `<li><div class="data">${i.data?dataBR(i.data).slice(0,5):"Sem data"}</div><div>
+    <div class="nome">${esc(i.nome)}</div><div class="meta">${[i.autor,i.plataforma,i.area].filter(Boolean).map(esc).join(" · ")}</div>
+    ${i.email_compra?`<div class="login">Comprado com <strong>${esc(i.email_compra)}</strong> ${bt("copiar-email","Copiar")}</div>`:""}
+    <div class="selos"><span class="selo ${i.situacao}">${SITUACAO[i.situacao]||""}</span>${[TIPO[i.tipo],ENTREGA[i.entrega],i.manual?"Cadastrado à mão":""].filter(Boolean).map(s=>`<span class="selo">${s}</span>`).join("")}</div>
+    ${i.anotacao?`<div class="nota">${esc(i.anotacao)}</div>`:""}
+    <details data-id="${id}"><summary>Detalhes e opções</summary>${det.length?`<dl>${det.map(d=>`<dt>${d[0]}</dt><dd>${esc(d[1])}</dd>`).join("")}</dl>`:""}${gestao}</details></div>
+    <div class="lado">${i.excluido?"":`<div class="icones">${ic("favorito",i.favorito,"Favoritar",ESTRELA)}${ic("fixado",i.fixado,"Fixar no topo",PINO)}</div>`}
+    ${i.link_acesso?link(i.link_acesso,i.entrega==="email"?"Abrir material":"Abrir curso","principal"):""}${i.link_email?link(i.link_email,"Abrir e-mail",""):""}</div></li>`;
+}
+function mostrar(){
+  const foco=document.activeElement?.dataset||{},f={acao:foco.acao,id:foco.id,aba:foco.aba};
+  const abertos=new Set([...document.querySelectorAll("#lista details[open]")].map(d=>d.dataset.id));
+  const v=filtrar(),u=ultimaBusca(),n=caixas().length;
+  $("#situacao-busca").textContent=itens.length?(u?`Última busca em ${dataBR(u)}`+(n?`, em ${n} ${n===1?"caixa":"caixas"} de e-mail.`:"."):"Nenhuma busca registrada."):"Seus cursos, e-books e materiais comprados, em um lugar só.";
+  $("#abas").innerHTML=ABAS.map(([k,t])=>`<button type="button" data-acao="aba" data-aba="${k}" aria-pressed="${k===aba}">${t}<span>${itens.filter(i=>naAba(i,k)).length}</span></button>`).join("");
+  const filtrado=["texto","area","autor","ano","plataforma","entrega"].some(val);
+  document.querySelectorAll(".periodo").forEach(e=>e.hidden=val("ano")!=="periodo");
+  $("#filtros").hidden=!itens.length;$("#abas").hidden=!itens.length;$(".resumo").hidden=!itens.length;$("#limpar").hidden=!filtrado;
+  $("#contagem").textContent=v.length+(v.length===1?" item":" itens");
+  const grupo=(t,l)=>l.length?`<h2 class="ano">${t}<small>${l.length}</small></h2><ul class="lista">${l.map(linha).join("")}</ul>`:"";
+  const fix=v.filter(i=>i.fixado),resto=v.filter(i=>!i.fixado);let h=grupo("Fixados",fix);
+  if(val("ordem")==="nome")h+=grupo("De A a Z",resto);
+  else for(const a of new Set(resto.map(i=>i.data.slice(0,4))))h+=grupo(a||"Sem data",resto.filter(i=>i.data.slice(0,4)===a));
+  if(!v.length)h=itens.length?`<div class="vazio"><h2>Nada por aqui</h2><p>${filtrado?"Nenhum item combina com esses filtros.":"Esta lista ainda está vazia."}</p></div>`:'<div class="vazio"><h2>Nenhum curso ainda</h2><p>Peça para a sua IA usar a skill Cadê Meu Curso no seu e-mail. Se ela devolver um texto, cole em Buscar novos.</p><button type="button" class="principal" data-acao="abrir-busca">Colar a resposta da IA</button></div>';
+  $("#lista").innerHTML=h;
+  document.querySelectorAll("#lista details").forEach(d=>{if(abertos.has(d.dataset.id))d.open=true});
+  if(f.acao)[...document.querySelectorAll(`[data-acao="${f.acao}"]`)].find(e=>e.dataset.id===f.id&&e.dataset.aba===f.aba)?.focus();
+}
+function tudo(){montar();opcoes();mostrar()}
+async function copiar(t,ok){
+  try{await navigator.clipboard.writeText(t)}catch{
+    const a=document.createElement("textarea");a.value=t;(document.querySelector("dialog[open]")||document.body).append(a);a.select();const foi=document.execCommand("copy");a.remove();
+    if(!foi)return recado("O navegador não deixou copiar. Selecione o texto e copie.");
+  }recado(ok)}
+function pedido(){
+  const u=ultimaBusca(),c=caixas(),onde=c.length?` nas caixas ${c.join(", ")}`:" em todas as minhas caixas de e-mail";
+  const desde=u?`desde a última busca, em ${dataBR(u)}, até hoje`:"desde o e-mail mais antigo até hoje";
+  $("#pedido-ia").value=$("#quando").value==="agora"
+    ?`Use a skill Cadê Meu Curso para atualizar o meu painel. Procure compras novas ${desde}${onde}. Se você não consegue alterar o arquivo do painel, responda só com o JSON dos itens novos.`
+    :`Use a skill Cadê Meu Curso e agende uma tarefa semanal, toda segunda-feira às 9h, para atualizar o meu painel. Em cada execução, procure compras novas desde a última busca registrada${onde}. Se você não consegue agendar, me avise.`;
+}
+function editar(i){
+  editando=i?i.id:null;const f=$("#form-editar");f.reset();$("#t-editar").textContent=i?"Editar":"Cadastrar à mão";f.querySelector(".erro").textContent="";
+  const v=i||{situacao:"confirmada",entrega:"area_de_membros"};for(const c of [...EDITAVEIS,"anotacao"])f.elements[c].value=v[c]||"";
+  $("#d-editar").showModal();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-acao]");if(!b)return;const a=b.dataset.acao,id=b.dataset.id,i=itens.find(x=>x.id===id);
+  if(a==="aba"){aba=b.dataset.aba;mostrar()}
+  else if(a==="fechar")b.closest("dialog").close();
+  else if(a==="limpar"){for(const c of ["texto","area","autor","ano","plataforma","entrega","de","ate"])$("#f-"+c).value="";mostrar()}
+  else if(a==="cadastrar")editar();
+  else if(a==="editar")editar(i);
+  else if(a==="abrir-busca"){pedido();$("#d-busca").showModal()}
+  else if(a==="copiar-pedido")copiar($("#pedido-ia").value,"Pedido copiado. Cole na conversa com a sua IA.");
+  else if(a==="copiar-email")copiar(i.email_compra,"E-mail copiado.");
+  else if(a==="copia")$("#d-copia").showModal();
+  else if(a==="baixar"){
+    const l=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({copia:"cade-meu-curso",versao:1,base,local},null,1)],{type:"application/json"}));
+    l.href=url;l.download=`cade-meu-curso-copia-${hoje()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(url),2000);recado("Cópia baixada.")}
+  else if(["favorito","fixado","arquivado","excluido"].includes(a)&&i){
+    local.edicoes[id]={...(Object.hasOwn(local.edicoes,id)?local.edicoes[id]:{}),[a]:!i[a]};salvar();montar();mostrar();
+    if(a==="excluido")recado(i.excluido?"Restaurado.":"Foi para a Lixeira. Dá para restaurar por lá.");
+    if(a==="arquivado")recado(i.arquivado?"Voltou para a lista.":"Arquivado.")}
+});
+$("#form-editar").addEventListener("submit",e=>{
+  e.preventDefault();const f=e.target,d={};for(const c of [...EDITAVEIS,"anotacao"])d[c]=f.elements[c].value.trim();
+  if(!d.nome)return f.querySelector(".erro").textContent="Dê um nome ao item.";
+  if(d.link_acesso&&!Cade.linkValido(d.link_acesso))return f.querySelector(".erro").textContent="O link precisa começar com http:// ou https://.";
+  if(editando){
+    // Grava só o que mudou, para a próxima busca ainda poder melhorar o resto.
+    const at=itens.find(i=>i.id===editando),m={};for(const c in d)if(d[c]!==(at[c]||""))m[c]=d[c];
+    local.edicoes[editando]={...(Object.hasOwn(local.edicoes,editando)?local.edicoes[editando]:{}),...m};
+  }else{
+    const id="manual-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),{anotacao,...r}=d;
+    local.manuais.push({...Cade.normalizar({...r,id}),manual:true});if(anotacao)local.edicoes[id]={anotacao};
+  }
+  salvar();$("#d-editar").close();tudo();recado("Salvo.");
+});
+$("#form-importar").addEventListener("submit",async e=>{
+  e.preventDefault();const er=e.target.querySelector(".erro");er.textContent="";
+  try{
+    const arq=$("#arquivo").files[0],d=Cade.lerResposta(arq?await arq.text():$("#colado").value);
+    const antes=Cade.juntar(base.itens||[],local.importados).itens,r=Cade.juntar(antes,d.itens);
+    if(!r.criados&&!r.atualizados&&r.recusados)throw Error("Nenhum item da resposta pôde ser lido. Peça à IA para seguir o formato da skill.");
+    const tem=new Set(local.importados.map(x=>JSON.stringify(x)));
+    // Guarda só os campos conhecidos: senha que a IA mande por engano não é gravada.
+    for(const x of d.itens){const n=Cade.normalizar(x);if(!n)continue;const g={};for(const c in n)if(c in x)g[c]=n[c];if(x.corrigir===true)g.corrigir=true;const s=JSON.stringify(g);if(!tem.has(s)){tem.add(s);local.importados.push(g)}}
+    const u=Cade.dataValida(d.ultima_busca);if(u&&u<=hoje()&&u>local.ultima_busca)local.ultima_busca=u;
+    if(Array.isArray(d.caixas))local.caixas=[...new Set([...local.caixas,...d.caixas.filter(c=>typeof c==="string")])];
+    salvar();e.target.reset();$("#d-busca").close();tudo();
+    recado(`${r.criados} novos, ${r.atualizados} atualizados`+(r.recusados?`, ${r.recusados} ilegíveis`:"")+".");
+  }catch(x){er.textContent=x.message}
+});
+$("#form-restaurar").addEventListener("submit",async e=>{
+  e.preventDefault();const er=e.target.querySelector(".erro");er.textContent="";
+  try{
+    const arq=$("#arquivo-copia").files[0];if(!arq)throw Error("Escolha o arquivo da cópia.");
+    let d;try{d=JSON.parse(await arq.text())}catch{throw Error("Esse arquivo não é uma cópia do painel.")}
+    if(d?.copia!=="cade-meu-curso"||!objeto(d.local)||!objeto(d.base))throw Error("Esse arquivo não é uma cópia do painel.");
+    const l=limparLocal(d.local);l.importados=[...(Array.isArray(d.base.itens)?d.base.itens.filter(objeto):[]),...l.importados];
+    l.ultima_busca=[l.ultima_busca,Cade.dataValida(d.base.ultima_busca)].sort().pop();
+    l.caixas=[...new Set([...(Array.isArray(d.base.caixas)?d.base.caixas.filter(c=>typeof c==="string"):[]),...l.caixas])];
+    local=l;salvar();e.target.reset();$("#d-copia").close();tudo();recado("Cópia restaurada.");
+  }catch(x){er.textContent=x.message}
+});
+$("#quando").addEventListener("change",pedido);
+$("#filtros").addEventListener("input",mostrar);
+tudo();
+</script>
+</body>
+</html>

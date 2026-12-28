@@ -1,0 +1,8 @@
+__pycache__/
+*.mbox
+candidatos.json
+achados.json
+dados-anterior.json
+cade-meu-curso-copia-*.json
+/dados.json
+/painel.html
